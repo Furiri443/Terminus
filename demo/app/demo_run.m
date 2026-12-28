@@ -146,6 +146,15 @@ void RemoteCallRun(void (^phase)(DemoPhase))
         DemoLog([NSString stringWithFormat:@"krw ready slide=%#llx base=%#llx",
             info.kernelSlide, info.kernelBase]);
 
+#if defined(KRW_A14_DUMP_OFFSETS) && KRW_A14_DUMP_OFFSETS
+        // Read-only offset bring-up: with the A14 carrier live, derive the
+        // real 24A5380h kernel offsets on device instead of guessing them
+        // statically. Safe (no writes). Build with -DKRW_A14_DUMP_OFFSETS=1.
+        if (target == RCDemoTargetA14_24A5380h) {
+            krw_duo_dump_a14_offsets(^(NSString *line) { DemoLog(line); });
+        }
+#endif
+
         // A14 (iPhone13,2 / 24A5380h): krw_init now derives the carrier, which
         // is the end-to-end result this build can prove today. The Duo
         // RemoteCall offset table for 24A5380h must still be derived from the
