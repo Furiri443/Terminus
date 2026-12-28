@@ -3,7 +3,7 @@ name: Build IPAs
 on:
   push:
     branches:
-      - main
+      - support-iphone13-a14
 
 permissions:
   contents: write
