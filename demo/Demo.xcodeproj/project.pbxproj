@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* demo_run.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* demo_run.m */; };
+		A1000000000000000000AA80 /* demo_http_server.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000AA80 /* demo_http_server.m */; };
 		A10000000000000000000002 /* krw.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* krw.m */; };
 		A10000000000000000000003 /* transport.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* transport.m */; };
 		A10000000000000000000005 /* read_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* read_template.hwx */; };
@@ -52,6 +53,8 @@
 
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* demo_run.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = demo_run.m; sourceTree = "<group>"; };
+		A2000000000000000000AA80 /* demo_http_server.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = demo_http_server.m; sourceTree = "<group>"; };
+		A2000000000000000000AA81 /* demo_http_server.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = demo_http_server.h; sourceTree = "<group>"; };
 		A20000000000000000000002 /* krw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw.m; sourceTree = "<group>"; };
 		A20000000000000000000003 /* transport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = transport.m; sourceTree = "<group>"; };
 		A20000000000000000000005 /* krw.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw.h; sourceTree = "<group>"; };
@@ -151,6 +154,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000001 /* demo_run.m */,
+				A2000000000000000000AA80 /* demo_http_server.m */,
+				A2000000000000000000AA81 /* demo_http_server.h */,
 				A20000000000000000000041 /* demo_target.h */,
 				A20000000000000000000042 /* demo_target.m */,
 				A20000000000000000000043 /* bulk_session_lease.h */,
@@ -352,6 +357,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000001 /* demo_run.m in Sources */,
+				A1000000000000000000AA80 /* demo_http_server.m in Sources */,
 				A10000000000000000000029 /* demo_target.m in Sources */,
 				A1000000000000000000002A /* bulk_session_lease.m in Sources */,
 				A10000000000000000000002 /* krw.m in Sources */,

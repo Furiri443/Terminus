@@ -5,6 +5,9 @@
 #import "remotecall/duo_worker_io.h"
 #import "krw.h"
 #import "krw_private.h"
+#if defined(KRW_A14_DUMP_HWX) && KRW_A14_DUMP_HWX
+#import "demo_http_server.h"
+#endif
 #import "rc_compat.h"
 #import "remotecall.h"
 
@@ -210,6 +213,24 @@ void RemoteCallRun(void (^phase)(DemoPhase))
             } else {
                 DemoLog(@"A14HWX: dump complete (see manifest.txt in "
                         @"Documents/hwx_dump via Files/Finder sharing)");
+            }
+
+            // Also serve the dump over HTTP so a PC on the same Wi-Fi can
+            // grab the files directly, without Finder/Files.
+            NSError *httpError = nil;
+            NSString *url = [[DemoHTTPServer sharedServer]
+                startOnPort:8080
+              rootDirectory:dumpDir
+                logProvider:^NSString *{ return DemoLogContents(); }
+                      error:&httpError];
+            if (url) {
+                DemoLog([NSString stringWithFormat:
+                    @"A14HWX: file server up — open %@ on your PC "
+                    @"(same Wi-Fi). /log serves this log.", url]);
+            } else {
+                DemoLog([NSString stringWithFormat:
+                    @"A14HWX: file server failed: %@",
+                    httpError.localizedDescription ?: @"unknown"]);
             }
         }
 #endif
