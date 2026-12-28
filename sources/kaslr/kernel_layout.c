@@ -415,13 +415,44 @@ static bool KRWBranchTarget(uint64_t pc, uint32_t instruction,
     return true;
 }
 
+// A BTI landing pad may precede a pac*sp signing prologue at a function
+// entry on BTI-enabled kernelcaches.
+static bool KRWIsBTILandingPad(uint32_t word)
+{
+    return word == 0xd503241fu ||   // bti
+           word == 0xd503245fu ||   // bti c
+           word == 0xd503249fu ||   // bti j
+           word == 0xd50324dfu;     // bti jc
+}
+
+// Words that mark the first instruction of a function. "bti c" is the
+// historical marker. The pac*sp signing prologue (pacibsp/paciasp) marks the
+// entry of functions that sign the link register without a separate BTI pad,
+// which is how later A-series ANE drivers (e.g. H13/A14, T8101) begin their
+// functions. pac*sp is emitted only at a function entry, so it is safe to
+// treat as a boundary; the "bti j"/"bti jc" pads are deliberately excluded
+// because they can also appear at indirect-branch targets inside a function.
+static bool KRWIsFunctionEntryWord(uint32_t word)
+{
+    return word == 0xd503245fu ||   // bti c
+           word == 0xd503237fu ||   // pacibsp
+           word == 0xd503233fu;     // paciasp
+}
+
 static bool KRWFindFunctionStart(const uint8_t *code, size_t length,
                                  size_t offset, size_t *start)
 {
     if (offset >= length || (offset & 3u)) return false;
     for (;;) {
-        if (KRWCodeWord(code, offset) == 0xd503245fu) {
-            *start = offset;
+        const uint32_t word = KRWCodeWord(code, offset);
+        if (KRWIsFunctionEntryWord(word)) {
+            // Start a "bti c; pacibsp" entry at the BTI, not the pac*sp.
+            if ((word == 0xd503237fu || word == 0xd503233fu) && offset >= 4 &&
+                KRWIsBTILandingPad(KRWCodeWord(code, offset - 4))) {
+                *start = offset - 4;
+            } else {
+                *start = offset;
+            }
             return true;
         }
         if (offset < 4) return false;
