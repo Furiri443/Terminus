@@ -3280,14 +3280,15 @@ BOOL krw_duo_remote_call(void (^progress)(NSInteger),
 }
 
 /* ===================================================================== *
- * A14 (iPhone13,2 / 24A5380h) offset probe — READ-ONLY.
+ * A14 (iPhone13,2 / 24A5390f) offset probe — READ-ONLY.
  *
  * Reuses the low-level, offset-independent read helpers above (RCRead*,
  * RCDecodeSMRPointer, RCPointerForAccess, RCIsKernelPointer) together with
  * a local "probe" layout: the validated 24A94425 struct offsets plus the
- * single A14-release anchor we recovered statically from the kernelcache,
- * pid_hash_descriptor = 0xfffffff00ad62498 (cross-confirmed by the core
- * resolver's socketPIDHashDescriptor).
+ * single A14-release anchor we recovered statically from the 24A5390f
+ * kernelcache, pid_hash_descriptor = 0xfffffff00ad864f8 (the global that the
+ * kernel pfind path packs as (desc|0xFF000000000000) + 8*(hash & (~0>>byte6)),
+ * the same shape the core resolver's socketPIDHashDescriptor uses).
  *
  * It performs no writes, so it cannot panic: a wrong assumption only makes
  * a read fail and is logged. It (1) finds our own proc through the kernel
@@ -3348,7 +3349,7 @@ BOOL krw_duo_dump_a14_offsets(krw_log_block_t logger) {
 
     /* Probe layout: reference 24A94425 offsets + the A14-release anchor. */
     KRWDuoRemoteCallOffsets probe = kKRWDuoRemoteCallOffsets24A94425;
-    probe.pid_hash_descriptor = UINT64_C(0xfffffff00ad62498);
+    probe.pid_hash_descriptor = UINT64_C(0xfffffff00ad864f8);
     probe.allproc = 0; /* derived below */
 
     /* Optional overrides for a research kernelcache or a re-derived anchor. */
@@ -3364,7 +3365,7 @@ BOOL krw_duo_dump_a14_offsets(krw_log_block_t logger) {
     uint64_t slide = info.kernelSlide;
     const KRWDuoRemoteCallOffsets *o = &probe;
 
-    RCLog(logger, @"A14DUMP ==== iPhone13,2 / 24A5380h offset probe ====");
+    RCLog(logger, @"A14DUMP ==== iPhone13,2 / 24A5390f offset probe ====");
     RCLog(logger, @"A14DUMP slide=%#llx base=%#llx pid_hash_descriptor=%#llx",
           slide, info.kernelBase, probe.pid_hash_descriptor);
 

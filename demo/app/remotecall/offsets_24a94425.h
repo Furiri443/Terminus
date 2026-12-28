@@ -119,7 +119,7 @@ typedef enum {
     KRWDuoRemoteCallTargetUnsupported = 0,
     KRWDuoRemoteCallTarget24A94425,
     KRWDuoRemoteCallTarget24A446,
-    KRWDuoRemoteCallTarget24A5380h,
+    KRWDuoRemoteCallTarget24A5390f,
 } KRWDuoRemoteCallTarget;
 
 static inline int KRWDuoSystemValueEquals(const char *name,
@@ -147,8 +147,8 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
                    KRWDuoSystemValueEquals("kern.osversion", "24A446")) {
             target = KRWDuoRemoteCallTarget24A446;
         } else if (KRWDuoSystemValueEquals("hw.machine", "iPhone13,2") &&
-                   KRWDuoSystemValueEquals("kern.osversion", "24A5380h")) {
-            target = KRWDuoRemoteCallTarget24A5380h;
+                   KRWDuoSystemValueEquals("kern.osversion", "24A5390f")) {
+            target = KRWDuoRemoteCallTarget24A5390f;
         } else {
             target = KRWDuoRemoteCallTargetUnsupported;
         }
@@ -157,7 +157,7 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
 }
 
 /*
- * iPhone13,2 (A14 / T8101), iOS 27.0 beta 24A5380h.
+ * iPhone13,2 (A14 / T8101), iOS 27.0 beta 24A5390f.
  *
  * A14 is NOT the iPhone19,x "x1" layout, so this is a genuinely separate
  * target rather than a VM shift of the 24A94425 table. The Terminus core
@@ -165,7 +165,7 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
  * only this SpringBoard RemoteCall offset table remains build-specific.
  *
  * This target is DISABLED (returns NULL -> RemoteCall is skipped) until the
- * table is completed from the exact 24A5380h kernelcache in IDA AND confirmed
+ * table is completed from the exact 24A5390f kernelcache in IDA AND confirmed
  * live on device. Fields marked STABLE are consistent across the 24B156 /
  * 24A94425 / 24A446 XNU-27 kernels and the Terminus core resolver; fields set
  * to 0 are build/microarchitecture specific and MUST be derived. Note
@@ -174,22 +174,24 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
  * only as a starting point for the IDA derivation, never to be shipped unread.
  *
  * To enable after filling and verifying every field:
- *   build with -DKRW_A14_24A5380H_VERIFIED=1
+ *   build with -DKRW_A14_24A5390F_VERIFIED=1
  */
-#ifndef KRW_A14_24A5380H_VERIFIED
-#define KRW_A14_24A5380H_VERIFIED 0
+#ifndef KRW_A14_24A5390F_VERIFIED
+#define KRW_A14_24A5390F_VERIFIED 0
 #endif
 
-#if KRW_A14_24A5380H_VERIFIED
-static const KRWDuoRemoteCallOffsets kKRWDuoRemoteCallOffsets24A5380h = {
-    .allproc = 0x0,                      /* TODO derive: global (__DATA) */
-    .pid_hash_descriptor = 0x0,          /* TODO derive: global (__DATA) */
+#if KRW_A14_24A5390F_VERIFIED
+static const KRWDuoRemoteCallOffsets kKRWDuoRemoteCallOffsets24A5390f = {
+    .allproc = 0x0,                      /* TODO derive live (le_prev walk) */
+    .pid_hash_descriptor = 0xfffffff00ad864f8, /* IDA: pfind packs
+                                          (desc|0xFF000000000000)+8*(hash &
+                                          (~0>>byte6(desc))) */
 
     .proc_list_next = 0x0,               /* STABLE */
-    .proc_pid = 0x60,                    /* STABLE */
+    .proc_pid = 0x60,                    /* IDA: pid == *(p_hash - 0x40) */
     .proc_name = 0x0,                    /* TODO verify (24A94425: 0x56d) */
     .proc_task = 0x768,                  /* STABLE (proc struct size) */
-    .proc_pid_hash_link = 0x0,           /* TODO verify (24A94425: 0xa0) */
+    .proc_pid_hash_link = 0xa0,          /* IDA: p_hash at proc+0xa0 */
 
     .task_threads = 0x50,                /* STABLE */
     .task_itk_space = 0x310,             /* STABLE */
@@ -226,9 +228,9 @@ static inline const KRWDuoRemoteCallOffsets *
 KRWDuoRemoteCallOffsetsForCurrentTarget(void)
 {
     KRWDuoRemoteCallTarget target = KRWDuoRemoteCallCurrentTarget();
-    if (target == KRWDuoRemoteCallTarget24A5380h) {
-#if KRW_A14_24A5380H_VERIFIED
-        return &kKRWDuoRemoteCallOffsets24A5380h;
+    if (target == KRWDuoRemoteCallTarget24A5390f) {
+#if KRW_A14_24A5390F_VERIFIED
+        return &kKRWDuoRemoteCallOffsets24A5390f;
 #else
         return NULL;   /* fail closed until verified on device */
 #endif

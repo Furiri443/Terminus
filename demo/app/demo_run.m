@@ -190,23 +190,23 @@ void RemoteCallRun(void (^phase)(DemoPhase))
 
 #if defined(KRW_A14_DUMP_OFFSETS) && KRW_A14_DUMP_OFFSETS
         // Read-only offset bring-up: with the A14 carrier live, derive the
-        // real 24A5380h kernel offsets on device instead of guessing them
+        // real 24A5390f kernel offsets on device instead of guessing them
         // statically. Safe (no writes). Build with -DKRW_A14_DUMP_OFFSETS=1.
-        if (target == RCDemoTargetA14_24A5380h) {
+        if (target == RCDemoTargetA14_24A5390f) {
             krw_duo_dump_a14_offsets(^(NSString *line) { DemoLog(line); });
         }
 #endif
 
-        // A14 (iPhone13,2 / 24A5380h): krw_init now derives the carrier, which
+        // A14 (iPhone13,2 / 24A5390f): krw_init now derives the carrier, which
         // is the end-to-end result this build can prove today. The Duo
-        // RemoteCall offset table for 24A5380h must still be derived from the
+        // RemoteCall offset table for 24A5390f must still be derived from the
         // exact kernelcache and verified on device (see offsets_24a94425.h,
-        // KRW_A14_24A5380H_VERIFIED). Until it is, skip RemoteCall instead of
+        // KRW_A14_24A5390F_VERIFIED). Until it is, skip RemoteCall instead of
         // driving it with an unverified table, which would panic the kernel.
-        if (target == RCDemoTargetA14_24A5380h &&
+        if (target == RCDemoTargetA14_24A5390f &&
             !krw_duo_remotecall_milestone_is_supported()) {
             DemoLog(@"A14 krw_init succeeded; RemoteCall skipped "
-                    @"(24A5380h offset table not yet verified)");
+                    @"(24A5390f offset table not yet verified)");
             int cleanup = krw_deinit();
             if (cleanup != KRWStatusOK) {
                 DemoLog([NSString stringWithFormat:@"KRW cleanup failed: %@",
@@ -220,7 +220,7 @@ void RemoteCallRun(void (^phase)(DemoPhase))
 
         BOOL x1RemoteCall = target == RCDemoTargetDuo24A94425 ||
             target == RCDemoTargetX1Phone24A446 ||
-            target == RCDemoTargetA14_24A5380h;
+            target == RCDemoTargetA14_24A5390f;
         BOOL passed = x1RemoteCall ? RunDuo(report) :
             RunLegacy(info, report);
         // Demo suspends and exits after Done. Restore the socket's six kernel
