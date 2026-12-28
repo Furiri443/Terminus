@@ -17,3 +17,13 @@ typedef NS_ENUM(NSInteger, DemoPhase) {
 /// overlay demo.  Executes on a background queue; the block is called on that
 /// queue and must hop to the main queue itself.
 void RemoteCallRun(void (^phase)(DemoPhase phase));
+
+/// Returns the full accumulated demo log (every DemoLog line, newline-joined),
+/// so the UI can display it and copy it to the clipboard. A "DemoLogUpdated"
+/// NSNotification is posted on the main queue whenever a line is appended.
+NSString *DemoLogContents(void);
+
+/// NO on an A14 offset-probe build (-DKRW_A14_DUMP_OFFSETS), so the app stays
+/// open for its log to be copied; YES otherwise, where the normal RemoteCall
+/// demo drops to the Home Screen and exits after it finishes.
+BOOL DemoShouldSuspendOnDone(void);

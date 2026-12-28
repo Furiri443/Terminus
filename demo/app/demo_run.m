@@ -7,9 +7,51 @@
 #import "rc_compat.h"
 #import "remotecall.h"
 
+static NSMutableString *gDemoLogBuffer;
+static NSLock *gDemoLogLock;
+
+static void DemoLogEnsure(void)
+{
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        gDemoLogBuffer = [NSMutableString string];
+        gDemoLogLock = [NSLock new];
+    });
+}
+
+BOOL DemoShouldSuspendOnDone(void)
+{
+#if defined(KRW_A14_DUMP_OFFSETS) && KRW_A14_DUMP_OFFSETS
+    return NO;
+#else
+    return YES;
+#endif
+}
+
+NSString *DemoLogContents(void)
+{
+    DemoLogEnsure();
+    [gDemoLogLock lock];
+    NSString *copy = [gDemoLogBuffer copy];
+    [gDemoLogLock unlock];
+    return copy ?: @"";
+}
+
 static void DemoLog(NSString *line)
 {
     NSLog(@"[Demo] %@", line);
+
+    // Mirror into an in-memory buffer so the UI can display and copy the log.
+    DemoLogEnsure();
+    [gDemoLogLock lock];
+    [gDemoLogBuffer appendString:line];
+    [gDemoLogBuffer appendString:@"\n"];
+    [gDemoLogLock unlock];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [NSNotificationCenter.defaultCenter
+            postNotificationName:@"DemoLogUpdated" object:nil];
+    });
+
     static NSFileHandle *handle;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
