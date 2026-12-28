@@ -3374,8 +3374,13 @@ BOOL krw_duo_dump_a14_offsets(krw_log_block_t logger) {
     uint64_t descriptor = 0;
     if (!RCRead64(o->pid_hash_descriptor + slide, &descriptor, NULL,
                   @"descriptor")) {
-        RCLog(logger, @"A14DUMP FAIL: descriptor read failed — wrong anchor "
-                      @"or research kernelcache. Pass --a14-pidhash-descriptor.");
+        RCLog(logger, @"A14DUMP FAIL: first kread failed. If the error above "
+                      @"is an ANE carrier/program-load failure, the H13 read "
+                      @"primitive itself is not working yet (see the H13 "
+                      @"redirect-zero gap), not the anchor. If instead it is a "
+                      @"plain out-of-range/invalid-address read, the anchor is "
+                      @"wrong (research kernelcache): pass "
+                      @"--a14-pidhash-descriptor <hex>.");
         return NO;
     }
     unsigned shift = (unsigned)((descriptor >> 48) & 0x3f);
