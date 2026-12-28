@@ -146,8 +146,30 @@ void RemoteCallRun(void (^phase)(DemoPhase))
         DemoLog([NSString stringWithFormat:@"krw ready slide=%#llx base=%#llx",
             info.kernelSlide, info.kernelBase]);
 
+        // A14 (iPhone13,2 / 24A5380h): krw_init now derives the carrier, which
+        // is the end-to-end result this build can prove today. The Duo
+        // RemoteCall offset table for 24A5380h must still be derived from the
+        // exact kernelcache and verified on device (see offsets_24a94425.h,
+        // KRW_A14_24A5380H_VERIFIED). Until it is, skip RemoteCall instead of
+        // driving it with an unverified table, which would panic the kernel.
+        if (target == RCDemoTargetA14_24A5380h &&
+            !krw_duo_remotecall_milestone_is_supported()) {
+            DemoLog(@"A14 krw_init succeeded; RemoteCall skipped "
+                    @"(24A5380h offset table not yet verified)");
+            int cleanup = krw_deinit();
+            if (cleanup != KRWStatusOK) {
+                DemoLog([NSString stringWithFormat:@"KRW cleanup failed: %@",
+                    krw_last_error()]);
+                report(DemoPhaseFailed);
+                return;
+            }
+            report(DemoPhaseDone);
+            return;
+        }
+
         BOOL x1RemoteCall = target == RCDemoTargetDuo24A94425 ||
-            target == RCDemoTargetX1Phone24A446;
+            target == RCDemoTargetX1Phone24A446 ||
+            target == RCDemoTargetA14_24A5380h;
         BOOL passed = x1RemoteCall ? RunDuo(report) :
             RunLegacy(info, report);
         // Demo suspends and exits after Done. Restore the socket's six kernel
