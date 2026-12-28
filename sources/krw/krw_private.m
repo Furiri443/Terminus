@@ -320,3 +320,29 @@ int krw_dump_compiled_hwx(const char *directory) {
         [lock unlock];
     }
 }
+
+int krw_probe_zero_fault(void) {
+    NSRecursiveLock *lock = KRWAPILock();
+    [lock lock];
+    @try {
+        KRWContext *context = KRWAPIContext();
+        if (!context.primitiveActive) {
+            return KRWAPISetError(KRWStatusNotReady,
+                @"zero-fault probe requested before KRW initialization");
+        }
+        // Zeroing one word of the carrier's own derived scratch is safe: the
+        // redirect scratch is re-published per operation, and on a device
+        // where the load is rejected (the case under study) no store happens.
+        uint64_t address = context.scratchAddress;
+        NSError *error = nil;
+        BOOL ok = [context zero64AtAddress:address error:&error];
+        [context emit:[NSString stringWithFormat:
+            @"A14ZERO: zero64(scratch=%@) ok=%d%@", KRWHex64(address), ok,
+            ok ? @"" : [NSString stringWithFormat:@" :: %@",
+                error.localizedDescription ?: context.lastError]]];
+        KRWAPIClearError();
+        return KRWStatusOK;
+    } @finally {
+        [lock unlock];
+    }
+}

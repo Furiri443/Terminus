@@ -215,6 +215,11 @@ void RemoteCallRun(void (^phase)(DemoPhase))
                         @"Documents/hwx_dump via Files/Finder sharing)");
             }
 
+            // Characterize the zero-redirect load verdict on this ANE
+            // generation (expected: the h13 zero completes; A14 currently
+            // rejects it with 0x10004). Logs code/underlying/stage.
+            krw_probe_zero_fault();
+
             // Also serve the dump over HTTP so a PC on the same Wi-Fi can
             // grab the files directly, without Finder/Files.
             NSError *httpError = nil;

@@ -93,10 +93,26 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
         (result.loadError.code == 53 || result.loadError.code == 59) &&
         underlying.unsignedIntValue == 1 && stage.unsignedIntValue == 4;
     if (!expected) {
+        // Spell out the ANE load verdict so a new generation (e.g. A14/H11
+        // redirect) can be told apart from the H16/H18 pinned post-store
+        // failure: the raw code, the underlying status, the load stage, and
+        // every userInfo key the driver attached.
+        NSMutableString *detail = [NSMutableString string];
+        if (result.loadError) {
+            [detail appendFormat:@" domain=%@ code=%ld underlying=%@ stage=%@",
+                result.loadError.domain, (long)result.loadError.code,
+                underlying ?: @"(nil)", stage ?: @"(nil)"];
+            for (id key in result.loadError.userInfo) {
+                [detail appendFormat:@" | %@=%@", key,
+                    result.loadError.userInfo[key]];
+            }
+        }
         return [self fail:[NSString stringWithFormat:
-            @"%@ did not reach the pinned post-store failure: loaded=%d handle=%llu error=%@",
-            op, result.loaded, result.programHandle,
-            result.errorChain ?: @"missing-result"] code:22 error:error];
+            @"%@ did not reach the pinned post-store failure: loaded=%d "
+            @"handle=%llu numIn=%u numOut=%u error=%@%@",
+            op, result.loaded, result.programHandle, result.numInputs,
+            result.numOutputs, result.errorChain ?: @"missing-result",
+            detail] code:22 error:error];
     }
     return YES;
 }

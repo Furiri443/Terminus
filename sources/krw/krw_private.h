@@ -18,4 +18,9 @@ FOUNDATION_EXPORT int krw_transport_quiesce(uint32_t timeout_ms);
 // to recover the real H-generation carrier set for a new device.
 FOUNDATION_EXPORT int krw_dump_compiled_hwx(const char *directory);
 
+// Diagnostic bring-up only. Runs one zero64 against the carrier's own scratch
+// and logs the full ANE load verdict (code/underlying/stage/userInfo) so a new
+// ANE generation's zero-redirect rejection can be characterized.
+FOUNDATION_EXPORT int krw_probe_zero_fault(void);
+
 NS_ASSUME_NONNULL_END
