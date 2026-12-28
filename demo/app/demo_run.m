@@ -4,6 +4,7 @@
 #import "remotecall/duo_milestone.h"
 #import "remotecall/duo_worker_io.h"
 #import "krw.h"
+#import "krw_private.h"
 #import "rc_compat.h"
 #import "remotecall.h"
 
@@ -21,7 +22,10 @@ static void DemoLogEnsure(void)
 
 BOOL DemoShouldSuspendOnDone(void)
 {
-#if defined(KRW_A14_DUMP_OFFSETS) && KRW_A14_DUMP_OFFSETS
+#if (defined(KRW_A14_DUMP_OFFSETS) && KRW_A14_DUMP_OFFSETS) || \
+    (defined(KRW_A14_DUMP_HWX) && KRW_A14_DUMP_HWX)
+    // Keep the app foregrounded after Done so the in-app log stays readable
+    // and the dumped files can be retrieved via Files/Finder sharing.
     return NO;
 #else
     return YES;
@@ -187,6 +191,28 @@ void RemoteCallRun(void (^phase)(DemoPhase))
         KRWInfo info = krw_info();
         DemoLog([NSString stringWithFormat:@"krw ready slide=%#llx base=%#llx",
             info.kernelSlide, info.kernelBase]);
+
+#if defined(KRW_A14_DUMP_HWX) && KRW_A14_DUMP_HWX
+        // HWX carrier bring-up: with the A14 clone transport live, compile
+        // every carrier template for the device architecture on device and
+        // write the input + compiled HWX programs into Documents/hwx_dump so
+        // the real H-generation carrier set can be recovered. Build with
+        // -DKRW_A14_DUMP_HWX=1. Files are retrievable via Finder file sharing.
+        if (target == RCDemoTargetA14_24A5390f) {
+            NSString *dumpDir = [NSHomeDirectory()
+                stringByAppendingPathComponent:@"Documents/hwx_dump"];
+            DemoLog([NSString stringWithFormat:
+                @"A14HWX: dumping compiled carriers to %@", dumpDir]);
+            int dumpStatus = krw_dump_compiled_hwx(dumpDir.UTF8String);
+            if (dumpStatus != KRWStatusOK) {
+                DemoLog([NSString stringWithFormat:
+                    @"A14HWX: dump failed: %@", krw_last_error()]);
+            } else {
+                DemoLog(@"A14HWX: dump complete (see manifest.txt in "
+                        @"Documents/hwx_dump via Files/Finder sharing)");
+            }
+        }
+#endif
 
 #if defined(KRW_A14_DUMP_OFFSETS) && KRW_A14_DUMP_OFFSETS
         // Read-only offset bring-up: with the A14 carrier live, derive the

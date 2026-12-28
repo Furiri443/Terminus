@@ -12,4 +12,10 @@ FOUNDATION_EXPORT int krw_kmax64(uint64_t kaddr, uint64_t value);
 FOUNDATION_EXPORT int krw_kwrite64_exact(uint64_t kaddr, uint64_t value);
 FOUNDATION_EXPORT int krw_transport_quiesce(uint32_t timeout_ms);
 
+// Diagnostic bring-up only. With the clone-transport carrier live, compiles
+// every carrier template for the device architecture on device and writes the
+// input and compiled HWX programs (plus a manifest) into `directory`. Use it
+// to recover the real H-generation carrier set for a new device.
+FOUNDATION_EXPORT int krw_dump_compiled_hwx(const char *directory);
+
 NS_ASSUME_NONNULL_END

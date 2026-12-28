@@ -29,6 +29,16 @@ typedef NS_ENUM(NSUInteger, KRWModelOperation) {
 - (nullable KRWModelLoadResult *)loadModelData:(NSData *)data
                                      operation:(KRWModelOperation)operation
                                          error:(NSError **)error;
+
+// Diagnostic bring-up only. Compiles the fixed clone MLIR for the active
+// architecture with `templateData` as the ANECIR seed and returns the freshly
+// compiled carrier program the ANE compiler emitted on this device, without
+// loading or exercising it. Valid only on a target that uses the on-device
+// clone transport (cloneArchitecture != NULL). Returns nil with *error set
+// when the target is not a clone target or the compile cannot be read back.
+- (nullable NSData *)compiledCarrierDataForTemplate:(NSData *)templateData
+                                          operation:(KRWModelOperation)operation
+                                              error:(NSError **)error;
 - (BOOL)acknowledgeObservedLoadResult:(KRWModelLoadResult *)result
                                 error:(NSError **)error;
 - (void)setStopReadRetriesAfterObservedStore:(BOOL)enabled;

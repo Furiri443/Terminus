@@ -832,6 +832,155 @@ static BOOL KRWDirectLoadClonedModel(
     return result;
 }
 
+- (NSData *)compiledCarrierDataForTemplate:(NSData *)templateData
+                                 operation:(KRWModelOperation)operation
+                                     error:(NSError **)error {
+    NSString *operationName = KRWModelOperationName(operation);
+    @synchronized (self) {
+        if (!_started) {
+            if (error) *error = KRWTransportError(
+                3, @"ANE transport used before target initialization");
+            return nil;
+        }
+        if (!_useCloneTransport) {
+            if (error) *error = KRWTransportError(
+                30, @"target does not use the on-device clone transport");
+            return nil;
+        }
+        if (!templateData.length || !operationName) {
+            if (error) *error = KRWTransportError(
+                4, @"empty template or invalid operation");
+            return nil;
+        }
+
+        NSString *uuid = NSUUID.UUID.UUIDString;
+        NSUInteger sequence = ++_sequence;
+        NSString *packageName = [NSString stringWithFormat:
+            @"%04lu-%@-dump-%@.anepackage", (unsigned long)sequence,
+            operationName, uuid];
+        NSURL *packageURL = [_modelDirectory
+            URLByAppendingPathComponent:packageName isDirectory:YES];
+        NSFileManager *fileManager = NSFileManager.defaultManager;
+        NSError *setupError = nil;
+        if (![fileManager createDirectoryAtURL:packageURL
+                    withIntermediateDirectories:NO attributes:nil
+                                         error:&setupError]) {
+            if (error) *error = setupError;
+            return nil;
+        }
+
+        NSString *architecture = _cloneArchitecture;
+        NSString *carrierName = [NSString stringWithFormat:
+            @"carrier.%@.espresso.hwx", architecture.uppercaseString];
+        NSDictionary *architectureOptions = @{
+            @"TargetArchitecture": architecture,
+            @"UseExtendedMachoFormat": @YES,
+        };
+        NSDictionary *compilerPlist = @{
+            @"all": architectureOptions,
+            architecture: architectureOptions,
+        };
+        NSData *compilerData = [NSPropertyListSerialization
+            dataWithPropertyList:compilerPlist
+                          format:NSPropertyListXMLFormat_v1_0
+                         options:0 error:&setupError];
+        NSURL *compilerURL = [packageURL
+            URLByAppendingPathComponent:@"compiler_options.plist"];
+        NSURL *mlirURL = [packageURL
+            URLByAppendingPathComponent:@"main_ANE_region_0_0.bc.mlir"];
+        NSURL *carrierURL = [packageURL
+            URLByAppendingPathComponent:carrierName];
+        BOOL packageReady = compilerData && _cloneMLIR &&
+            [compilerData writeToURL:compilerURL
+                             options:NSDataWritingAtomic error:&setupError] &&
+            [_cloneMLIR writeToURL:mlirURL
+                           options:NSDataWritingAtomic error:&setupError] &&
+            [templateData writeToURL:carrierURL
+                             options:NSDataWritingAtomic error:&setupError];
+        if (!packageReady) {
+            [fileManager removeItemAtURL:packageURL error:nil];
+            if (error) *error = setupError ?: KRWTransportError(
+                24, @"failed to construct dump-clone package");
+            return nil;
+        }
+
+        SEL modelSelector =
+            NSSelectorFromString(@"modelAtURL:key:mpsConstants:");
+        NSDictionary *compileOptions = @{
+            @"kANEFModelType": @"kANEFModelANECIR",
+            @"kANEFCompilerOptionsFilenameKey": @"compiler_options.plist",
+            @"kANEFNetPlistFilenameKey": @"main_ANE_region_0_0.bc.mlir",
+            @"kANEFTargetArchitectureKey": architecture,
+            @"kANEFRetainModelsWithoutSourceURLKey": @YES,
+        };
+        SEL compileSelector =
+            NSSelectorFromString(@"compileModel:options:qos:error:");
+        // Try the resolved dialect first, then the legacy MPS patch version,
+        // exactly as the live clone path does. Do not mutate the shared
+        // _cloneMLIR / _cloneDialectResolved state from this diagnostic path.
+        NSArray<NSData *> *dialects = _cloneDialectResolved ?
+            @[_cloneMLIR] : @[_cloneMLIR, _legacyCloneMLIR];
+        NSError *compileError = nil;
+        NSString *compiledInput = nil;
+        for (NSUInteger dialect = 0; dialect < dialects.count; ++dialect) {
+            NSData *candidate = dialects[dialect];
+            if (dialect != 0 && (!candidate ||
+                ![candidate writeToURL:mlirURL options:NSDataWritingAtomic
+                                 error:&compileError])) {
+                break;
+            }
+            NSString *compileKey = [NSString stringWithFormat:
+                @"krw-%@-dump-compile-%lu-%@", architecture,
+                (unsigned long)dialect, uuid];
+            NSString *constantsKey = [NSString stringWithFormat:
+                @"krw-%@-clone-constants", architecture];
+            id compileModel = ((id (*)(id, SEL, id, id, id))objc_msgSend)(
+                (id)_modelClass, modelSelector, packageURL, compileKey,
+                constantsKey);
+            if (!compileModel) {
+                compileError = KRWTransportError(
+                    25, @"failed to create dump-clone model");
+                continue;
+            }
+            compileError = nil;
+            ((BOOL (*)(id, SEL, id, NSDictionary *, unsigned int,
+                       NSError **))objc_msgSend)(
+                _client, compileSelector, compileModel, compileOptions, _qos,
+                &compileError);
+            NSDictionary *attributes =
+                KRWSafeValue(compileModel, @"modelAttributes");
+            id compiledInputObject = attributes[@"CompiledInputSourceFileName"];
+            compiledInput = [compiledInputObject isKindOfClass:NSURL.class]
+                ? [(NSURL *)compiledInputObject path]
+                : ([compiledInputObject isKindOfClass:NSString.class]
+                    ? compiledInputObject : nil);
+            if (compiledInput.length != 0) break;
+            compiledInput = nil;
+        }
+        if (compiledInput.length == 0) {
+            [fileManager removeItemAtURL:packageURL error:nil];
+            if (error) *error = compileError ?: KRWTransportError(
+                26, @"ANE compiler did not return a clone path");
+            return nil;
+        }
+
+        NSString *cloneDirectory =
+            [compiledInput stringByDeletingLastPathComponent];
+        NSString *clonedCarrierPath = [cloneDirectory
+            stringByAppendingPathComponent:carrierName];
+        NSError *readError = nil;
+        NSData *compiled = [NSData dataWithContentsOfFile:clonedCarrierPath
+                                                  options:0 error:&readError];
+        [fileManager removeItemAtURL:packageURL error:nil];
+        if (!compiled.length) {
+            if (error) *error = readError ?: KRWTransportError(
+                31, @"compiled clone carrier was not readable");
+            return nil;
+        }
+        return compiled;
+    }
+}
+
 - (KRWModelLoadResult *)loadModelData:(NSData *)data
                             operation:(KRWModelOperation)operation
                                 error:(NSError **)error {
