@@ -314,7 +314,7 @@ int krw_dump_compiled_hwx(const char *directory) {
                     error.localizedDescription ?: context.lastError]);
         }
         KRWAPIClearError();
-        KRWAPILog(summary);
+        [context emit:summary];
         return KRWStatusOK;
     } @finally {
         [lock unlock];
