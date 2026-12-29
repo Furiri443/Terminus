@@ -197,4 +197,14 @@ typedef struct {
 
 @end
 
+// Diagnostic bring-up only (implemented in krw_private.m). For each carrier
+// operation (zero/max/exact/read), compiles its loaded template for the active
+// clone architecture on this device and writes the input template and the
+// freshly compiled carrier into `directory`, with a manifest of
+// sizes/headers/SHA-256. Requires a ready clone-transport target.
+@interface KRWContext (KRWDump)
+- (nullable NSString *)dumpCompiledCarriersToDirectory:(NSURL *)directory
+                                                 error:(NSError **)error;
+@end
+
 NS_ASSUME_NONNULL_END

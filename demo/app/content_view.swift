@@ -15,6 +15,8 @@ struct ContentView: View {
     }
 
     @State private var phase: Phase = .idle
+    @State private var log: String = ""
+    @State private var copied: Bool = false
 
     private var title: String {
         switch phase {
@@ -39,19 +41,58 @@ struct ContentView: View {
     }
 
     var body: some View {
-        VStack {
-            Spacer()
+        VStack(spacing: 12) {
             Button(action: run) {
                 Text(title)
                     .foregroundColor(isBlue ? .blue : .primary)
             }
             .buttonStyle(.plain)
             .disabled(!isEnabled)
-            Spacer()
+            .padding(.top, 24)
+
+            // Log console: shows every step, including failure reasons and the
+            // A14DUMP offset-probe output, so it can be copied off-device.
+            ScrollViewReader { proxy in
+                ScrollView {
+                    Text(log.isEmpty ? "(no log yet — tap “do it”)" : log)
+                        .font(.system(size: 10, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
+                        .id("logbottom")
+                }
+                .background(Color(UIColor.secondarySystemBackground))
+                .cornerRadius(8)
+                .onChange(of: log) { _ in
+                    proxy.scrollTo("logbottom", anchor: .bottom)
+                }
+            }
+
+            HStack {
+                Button(copied ? "copied ✓" : "copy log") {
+                    UIPasteboard.general.string = DemoLogContents()
+                    copied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        copied = false
+                    }
+                }
+                .disabled(log.isEmpty)
+                Spacer()
+                Button("clear") { log = "" }
+                    .disabled(log.isEmpty || !isEnabled)
+            }
+            .font(.footnote)
         }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
         .navigationTitle("Demo")
         .navigationBarTitleDisplayMode(.inline)
+        .onReceive(NotificationCenter.default.publisher(
+            for: Notification.Name("DemoLogUpdated"))) { _ in
+            log = DemoLogContents()
+        }
         .onAppear {
+            log = DemoLogContents()
             if CommandLine.arguments.contains("--auto-run") {
                 // Give the first frame a moment to render before starting.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -73,16 +114,22 @@ struct ContentView: View {
                     if mapped == .failed {
                         UIApplication.shared.isIdleTimerDisabled = false
                     } else if mapped == .done {
-                        // Drop to the Home Screen so the SpringBoard overlay
-                        // is what remains on screen, then exit the app.
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                            UIApplication.shared.perform(
-                                NSSelectorFromString("suspend"))
-                            DispatchQueue.main.asyncAfter(
-                                deadline: .now() + 0.5) {
-                                exit(0)
+                        UIApplication.shared.isIdleTimerDisabled = false
+                        if DemoShouldSuspendOnDone() {
+                            // Normal RemoteCall demo: drop to the Home Screen
+                            // so the SpringBoard overlay is what remains, then
+                            // exit the app.
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                                UIApplication.shared.perform(
+                                    NSSelectorFromString("suspend"))
+                                DispatchQueue.main.asyncAfter(
+                                    deadline: .now() + 0.5) {
+                                    exit(0)
+                                }
                             }
                         }
+                        // On an A14 probe build, stay open so the log can be
+                        // copied.
                     }
                 }
             }

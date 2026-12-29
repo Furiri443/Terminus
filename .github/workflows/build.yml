@@ -38,6 +38,7 @@ jobs:
           -destination 'generic/platform=iOS'
           -derivedDataPath "$RUNNER_TEMP/Demo"
           CODE_SIGNING_ALLOWED=NO
+          GCC_PREPROCESSOR_DEFINITIONS='$(inherited) KRW_A14_DUMP_HWX=1'
           clean build
 
       - name: Package unsigned IPAs

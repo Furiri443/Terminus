@@ -18,4 +18,10 @@ FOUNDATION_EXPORT BOOL krw_duo_remote_call(
     krw_log_block_t _Nullable logger,
     NSError **error);
 
+// Read-only A14 (iPhone13,2 / 24A5390f) kernel-offset probe. Resolves our
+// own proc/task/thread live through the PID hash and mach_*_self(), derives
+// allproc, cross-checks the pointer-chase offsets, and dumps the raw struct
+// bytes for the value offsets. Performs no kernel writes. Demo/bring-up use.
+FOUNDATION_EXPORT BOOL krw_duo_dump_a14_offsets(krw_log_block_t _Nullable logger);
+
 NS_ASSUME_NONNULL_END

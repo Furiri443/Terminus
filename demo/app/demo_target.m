@@ -35,5 +35,13 @@ RCDemoTarget RCDemoCurrentTarget(NSString **machineOut, NSString **buildOut)
         [build isEqualToString:@"24A446"]) {
         return RCDemoTargetX1Phone24A446;
     }
+    // iPhone13,2 (A14 / T8101), iOS 27.0 beta 24A5390f. krw_init derives the
+    // carrier (redirect H13) with no profile; the SpringBoard RemoteCall layer
+    // reuses the Duo engine but needs this build's kernel offset table (see
+    // offsets_24a94425.h, KRWDuoRemoteCallTarget24A5390f).
+    if ([machine isEqualToString:@"iPhone13,2"] &&
+        [build isEqualToString:@"24A5390f"]) {
+        return RCDemoTargetA14_24A5390f;
+    }
     return RCDemoTargetUnsupported;
 }

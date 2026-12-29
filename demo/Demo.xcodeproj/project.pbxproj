@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* demo_run.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* demo_run.m */; };
+		A1000000000000000000AA80 /* demo_http_server.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000AA80 /* demo_http_server.m */; };
 		A10000000000000000000002 /* krw.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* krw.m */; };
 		A10000000000000000000003 /* transport.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* transport.m */; };
 		A10000000000000000000005 /* read_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* read_template.hwx */; };
@@ -22,6 +23,9 @@
 		A1000000000000000000000F /* krw_private.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* krw_private.m */; };
 		A1000000000000000000001D /* zero_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002E /* zero_h12_template.hwx */; };
 		A1000000000000000000001E /* read_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* read_h12_template.hwx */; };
+		A1000000000000000000AA13 /* read_h13_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000AA13 /* read_h13_template.hwx */; };
+		A1000000000000000000AA56 /* read_s6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000AA56 /* read_s6_template.hwx */; };
+		A1000000000000000000AA59 /* read_s9_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000AA59 /* read_s9_template.hwx */; };
 		A10000000000000000000020 /* hwx_layout.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032 /* hwx_layout.m */; };
 		A10000000000000000000021 /* rc_compat.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* rc_compat.m */; };
 		A10000000000000000000022 /* remotecall.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* remotecall.m */; };
@@ -49,6 +53,8 @@
 
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* demo_run.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = demo_run.m; sourceTree = "<group>"; };
+		A2000000000000000000AA80 /* demo_http_server.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = demo_http_server.m; sourceTree = "<group>"; };
+		A2000000000000000000AA81 /* demo_http_server.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = demo_http_server.h; sourceTree = "<group>"; };
 		A20000000000000000000002 /* krw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw.m; sourceTree = "<group>"; };
 		A20000000000000000000003 /* transport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = transport.m; sourceTree = "<group>"; };
 		A20000000000000000000005 /* krw.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw.h; sourceTree = "<group>"; };
@@ -70,6 +76,9 @@
 		A20000000000000000000019 /* krw_private.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw_private.m; sourceTree = "<group>"; };
 		A2000000000000000000002E /* zero_h12_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = zero_h12_template.hwx; sourceTree = "<group>"; };
 		A2000000000000000000002F /* read_h12_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = read_h12_template.hwx; sourceTree = "<group>"; };
+		A2000000000000000000AA13 /* read_h13_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = read_h13_template.hwx; sourceTree = "<group>"; };
+		A2000000000000000000AA56 /* read_s6_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = read_s6_template.hwx; sourceTree = "<group>"; };
+		A2000000000000000000AA59 /* read_s9_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = read_s9_template.hwx; sourceTree = "<group>"; };
 		A20000000000000000000031 /* hwx_layout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = hwx_layout.h; sourceTree = "<group>"; };
 		A20000000000000000000032 /* hwx_layout.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = hwx_layout.m; sourceTree = "<group>"; };
 		A20000000000000000000033 /* rc_compat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = rc_compat.h; sourceTree = "<group>"; };
@@ -145,6 +154,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000001 /* demo_run.m */,
+				A2000000000000000000AA80 /* demo_http_server.m */,
+				A2000000000000000000AA81 /* demo_http_server.h */,
 				A20000000000000000000041 /* demo_target.h */,
 				A20000000000000000000042 /* demo_target.m */,
 				A20000000000000000000043 /* bulk_session_lease.h */,
@@ -228,6 +239,9 @@
 				A2000000000000000000000F /* write_exact6_template.hwx */,
 				A2000000000000000000000B /* zero_template.hwx */,
 				A2000000000000000000002F /* read_h12_template.hwx */,
+				A2000000000000000000AA13 /* read_h13_template.hwx */,
+				A2000000000000000000AA56 /* read_s6_template.hwx */,
+				A2000000000000000000AA59 /* read_s9_template.hwx */,
 				A2000000000000000000002E /* zero_h12_template.hwx */,
 				A20000000000000000000015 /* zero_h18_template.hwx */,
 			);
@@ -325,6 +339,9 @@
 				A1000000000000000000000A /* write_exact6_template.hwx in Resources */,
 				A10000000000000000000007 /* zero_template.hwx in Resources */,
 				A1000000000000000000001E /* read_h12_template.hwx in Resources */,
+				A1000000000000000000AA13 /* read_h13_template.hwx in Resources */,
+				A1000000000000000000AA56 /* read_s6_template.hwx in Resources */,
+				A1000000000000000000AA59 /* read_s9_template.hwx in Resources */,
 				A1000000000000000000001D /* zero_h12_template.hwx in Resources */,
 				A1000000000000000000000D /* zero_h18_template.hwx in Resources */,
 				A10000000000000000000025 /* Assets.xcassets in Resources */,
@@ -340,6 +357,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000001 /* demo_run.m in Sources */,
+				A1000000000000000000AA80 /* demo_http_server.m in Sources */,
 				A10000000000000000000029 /* demo_target.m in Sources */,
 				A1000000000000000000002A /* bulk_session_lease.m in Sources */,
 				A10000000000000000000002 /* krw.m in Sources */,
